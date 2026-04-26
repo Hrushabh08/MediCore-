@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediCore HMS</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --sidebar: #0a1628;
+    --sidebar-hover: #1a2d4a;
+    --accent: #2563eb;
+    --accent2: #10b981;
+    --accent3: #f59e0b;
+    --accent4: #ef4444;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --input-bg: #f8fafc;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); display:flex; min-height:100vh; }
+
+  /* ===== COVER PAGE ===== */
+  #cover-page {
+    position:fixed; inset:0; z-index:1000;
+    background:#03080f;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .cover-bg {
+    position:absolute; inset:0; overflow:hidden;
+  }
+  .cover-grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px);
+    background-size:60px 60px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { from{transform:translateY(0)} to{transform:translateY(60px)} }
+  .cover-orb {
+    position:absolute; border-radius:50%; filter:blur(80px); opacity:0.18;
+    animation:orbFloat 8s ease-in-out infinite;
+  }
+  .cover-orb.o1 { width:500px;height:500px;background:#2563eb;top:-100px;left:-100px;animation-delay:0s; }
+  .cover-orb.o2 { width:400px;height:400px;background:#10b981;bottom:-80px;right:-80px;animation-delay:3s; }
+  .cover-orb.o3 { width:300px;height:300px;background:#3b82f6;top:40%;left:50%;animation-delay:5s; }
+  @keyframes orbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+
+  .cover-content {
+    position:relative; z-index:2;
+    display:flex; height:100vh;
+  }
+  .cover-left {
+    flex:1; display:flex; flex-direction:column; justify-content:center;
+    padding:80px;
+  }
+  .cover-right {
+    width:480px; display:flex; flex-direction:column; justify-content:center; align-items:center;
+    padding:60px 50px;
+    border-left:1px solid rgba(255,255,255,0.05);
+    background:rgba(255,255,255,0.02);
+    backdrop-filter:blur(10px);
+  }
+  .cover-badge {
+    display:inline-flex; align-items:center; gap:8px;
+    background:rgba(37,99,235,0.15); border:1px solid rgba(37,99,235,0.3);
+    color:#60a5fa; padding:6px 16px; border-radius:99px; font-size:12px; font-weight:500;
+    margin-bottom:32px; width:fit-content;
+    animation: fadeUp 0.6s ease both;
+  }
+  .cover-badge-dot { width:7px;height:7px;border-radius:50%;background:#2563eb;animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .cover-title {
+    font-family:'DM Serif Display'; font-size:64px; line-height:1.1;
+    color:#fff; margin-bottom:10px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .cover-title span { color:#2563eb; }
+  .cover-subtitle {
+    font-size:18px; color:#475569; font-weight:300; line-height:1.6;
+    margin-bottom:48px; max-width:480px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .cover-features {
+    display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-bottom:48px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .cover-feat {
+    display:flex; align-items:center; gap:10px;
+    color:#94a3b8; font-size:13.5px;
+  }
+  .cover-feat-icon {
+    width:32px;height:32px;border-radius:8px;background:rgba(37,99,235,0.12);
+    border:1px solid rgba(37,99,235,0.2); display:flex;align-items:center;justify-content:center;
+    font-size:14px; flex-shrink:0;
+  }
+  .cover-actions {
+    display:flex; gap:14px;
+    animation: fadeUp 0.6s ease 0.4s both;
+  }
+  .cover-btn-primary {
+    padding:14px 32px; background:#2563eb; color:#fff;
+    border:none; border-radius:10px; font-size:15px; font-weight:500;
+    cursor:pointer; font-family:'DM Sans',sans-serif;
+    transition:all 0.2s; letter-spacing:0.2px;
+  }
+  .cover-btn-primary:hover { background:#1d4ed8; transform:translateY(-1px); }
+  .cover-btn-ghost {
+    padding:14px 32px; background:transparent; color:#94a3b8;
+    border:1px solid rgba(255,255,255,0.1); border-radius:10px; font-size:15px;
+    cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  }
+  .cover-btn-ghost:hover { border-color:rgba(255,255,255,0.25); color:#fff; }
+
+  .cover-stats {
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; width:100%;
+    margin-bottom:32px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .cover-stat-card {
+    background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07);
+    border-radius:12px; padding:20px;
+    transition:border-color 0.2s;
+  }
+  .cover-stat-card:hover { border-color:rgba(37,99,235,0.4); }
+  .cover-stat-num { font-size:26px; font-weight:600; color:#fff; margin-bottom:2px; }
+  .cover-stat-lbl { font-size:12px; color:#475569; }
+  .cover-preview {
+    width:100%; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px; padding:20px; margin-bottom:24px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .cover-preview-bar { height:6px; border-radius:3px; background:rgba(255,255,255,0.07); margin-bottom:10px; overflow:hidden; }
+  .cover-preview-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#2563eb,#10b981); }
+  .cover-preview-row { display:flex; justify-content:space-between; font-size:12px; color:#475569; padding:6px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .cover-preview-row:last-child { border:none; }
+  .cover-preview-row span:last-child { color:#94a3b8; }
+  .cover-version { font-size:11px; color:#334155; text-align:center; animation: fadeUp 0.6s ease 0.5s both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== LOGIN/SIGNUP PAGE ===== */
+  #auth-page {
+    position:fixed; inset:0; z-index:900;
+    background:#03080f;
+    display:none; align-items:stretch;
+    overflow:hidden;
+  }
+  #auth-page.visible { display:flex; }
+  .auth-left {
+    flex:1; position:relative; display:flex; flex-direction:column;
+    justify-content:center; padding:80px;
+    overflow:hidden;
+  }
+  .auth-left-bg {
+    position:absolute; inset:0;
+    background:radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.12) 0%, transparent 60%),
+               radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.08) 0%, transparent 50%);
+  }
+  .auth-left-grid {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px);
+    background-size:50px 50px;
+  }
+  .auth-left-content { position:relative; z-index:2; }
+  .auth-logo { display:flex; align-items:center; gap:12px; margin-bottom:60px; }
+  .auth-logo-icon {
+    width:44px;height:44px;background:#2563eb;border-radius:12px;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .auth-logo-icon svg { color:#fff; }
+  .auth-logo-text h1 { font-family:'DM Serif Display'; font-size:20px; color:#fff; }
+  .auth-logo-text p { font-size:11px; color:#475569; }
+  .auth-headline { font-family:'DM Serif Display'; font-size:44px; line-height:1.15; color:#fff; margin-bottom:16px; }
+  .auth-headline em { color:#2563eb; font-style:normal; }
+  .auth-tagline { font-size:15px; color:#475569; line-height:1.7; margin-bottom:48px; max-width:360px; }
+  .auth-testimonial {
+    background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+    border-radius:14px; padding:20px 24px; max-width:400px;
+  }
+  .auth-testimonial p { font-size:13.5px; color:#94a3b8; line-height:1.7; margin-bottom:14px; font-style:italic; }
+  .auth-testimonial-author { display:flex; align-items:center; gap:10px; }
+  .auth-testimonial-avatar { width:36px;height:36px;border-radius:50%;background:rgba(37,99,235,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#60a5fa; }
+  .auth-testimonial-info p { font-size:13px; color:#fff; font-weight:500; }
+  .auth-testimonial-info span { font-size:11px; color:#475569; }
+
+  .auth-right {
+    width:480px; display:flex; align-items:center; justify-content:center;
+    padding:48px 56px;
+    background:#fff;
+    position:relative;
+  }
+  .auth-form-wrap { width:100%; max-width:380px; }
+  .auth-tabs { display:flex; gap:0; margin-bottom:36px; border-bottom:2px solid #e2e8f0; }
+  .auth-tab {
+    flex:1; text-align:center; padding:12px; font-size:14px; font-weight:500;
+    color:#94a3b8; cursor:pointer; border-bottom:2px solid transparent;
+    margin-bottom:-2px; transition:all 0.2s;
+  }
+  .auth-tab.active { color:#2563eb; border-bottom-color:#2563eb; }
+  .auth-form { display:none; }
+  .auth-form.active { display:block; }
+  .auth-form-title { font-size:22px; font-weight:600; color:#1e293b; margin-bottom:6px; }
+  .auth-form-sub { font-size:13.5px; color:#64748b; margin-bottom:28px; }
+  .auth-field { margin-bottom:18px; }
+  .auth-field label { display:block; font-size:12px; font-weight:500; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+  .auth-field input, .auth-field select {
+    width:100%; padding:11px 14px; border:1.5px solid #e2e8f0;
+    border-radius:10px; font-size:14px; font-family:'DM Sans',sans-serif;
+    color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s;
+  }
+  .auth-field input:focus, .auth-field select:focus { border-color:#2563eb; background:#fff; box-shadow:0 0 0 3px rgba(37,99,235,0.08); }
+  .auth-field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .auth-submit {
+    width:100%; padding:13px; background:#2563eb; color:#fff;
+    border:none; border-radius:10px; font-size:14px; font-weight:500;
+    cursor:pointer; font-family:'DM Sans',sans-serif;
+    transition:all 0.2s; margin-top:8px; letter-spacing:0.2px;
+  }
+  .auth-submit:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,0.3); }
+  .auth-divider { display:flex; align-items:center; gap:12px; margin:20px 0; }
+  .auth-divider::before,.auth-divider::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+  .auth-divider span { font-size:12px; color:#94a3b8; }
+  .auth-demo-btn {
+    width:100%; padding:12px; background:#f8fafc; color:#475569;
+    border:1.5px solid #e2e8f0; border-radius:10px; font-size:13.5px;
+    cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s;
+  }
+  .auth-demo-btn:hover { border-color:#94a3b8; background:#fff; }
+  .auth-error { background:#fef2f2; color:#dc2626; font-size:13px; padding:10px 14px; border-radius:8px; margin-bottom:16px; border:1px solid #fecaca; display:none; }
+  .auth-success { background:#f0fdf4; color:#16a34a; font-size:13px; padding:10px 14px; border-radius:8px; margin-bottom:16px; border:1px solid #bbf7d0; display:none; }
+  .auth-back { position:absolute; top:24px; left:24px; display:flex; align-items:center; gap:6px; color:#64748b; font-size:13px; cursor:pointer; transition:color 0.2s; background:none; border:none; font-family:'DM Sans',sans-serif; }
+  .auth-back:hover { color:#1e293b; }
+
+
+  /* ===== COVER PAGE ===== */
+  #cover-page {
+    position:fixed; inset:0; z-index:1000;
+    background:#03080f;
+    display:flex; flex-direction:column;
+    overflow:hidden;
+  }
+  .cover-bg { position:absolute; inset:0; overflow:hidden; }
+  .cover-grid {
+    position:absolute; inset:0;
+    background-image: linear-gradient(rgba(37,99,235,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.06) 1px, transparent 1px);
+    background-size:60px 60px; animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove { from{transform:translateY(0)} to{transform:translateY(60px)} }
+  .cover-orb { position:absolute; border-radius:50%; filter:blur(80px); opacity:0.18; animation:orbFloat 8s ease-in-out infinite; }
+  .cover-orb.o1 { width:500px;height:500px;background:#2563eb;top:-100px;left:-100px;animation-delay:0s; }
+  .cover-orb.o2 { width:400px;height:400px;background:#10b981;bottom:-80px;right:-80px;animation-delay:3s; }
+  .cover-orb.o3 { width:300px;height:300px;background:#3b82f6;top:40%;left:50%;animation-delay:5s; }
+  @keyframes orbFloat { 0%,100%{transform:translateY(0) scale(1)} 50%{transform:translateY(-30px) scale(1.05)} }
+  .cover-content { position:relative; z-index:2; display:flex; height:100vh; }
+  .cover-left { flex:1; display:flex; flex-direction:column; justify-content:center; padding:80px; }
+  .cover-right { width:440px; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:60px 40px; border-left:1px solid rgba(255,255,255,0.05); background:rgba(255,255,255,0.02); backdrop-filter:blur(10px); }
+  .cover-badge { display:inline-flex; align-items:center; gap:8px; background:rgba(37,99,235,0.15); border:1px solid rgba(37,99,235,0.3); color:#60a5fa; padding:6px 16px; border-radius:99px; font-size:12px; font-weight:500; margin-bottom:32px; width:fit-content; animation: fadeUp 0.6s ease both; }
+  .cover-badge-dot { width:7px;height:7px;border-radius:50%;background:#2563eb;animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.5;transform:scale(1.3)} }
+  .cover-title { font-family:"DM Serif Display"; font-size:62px; line-height:1.08; color:#fff; margin-bottom:16px; animation: fadeUp 0.6s ease 0.1s both; }
+  .cover-title span { color:#2563eb; }
+  .cover-subtitle { font-size:16px; color:#475569; font-weight:300; line-height:1.7; margin-bottom:40px; max-width:440px; animation: fadeUp 0.6s ease 0.2s both; }
+  .cover-features { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:40px; animation: fadeUp 0.6s ease 0.3s both; }
+  .cover-feat { display:flex; align-items:center; gap:10px; color:#94a3b8; font-size:13px; }
+  .cover-feat-icon { width:30px;height:30px;border-radius:8px;background:rgba(37,99,235,0.12);border:1px solid rgba(37,99,235,0.2);display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0; }
+  .cover-actions { display:flex; gap:12px; animation: fadeUp 0.6s ease 0.4s both; }
+  .cover-btn-primary { padding:13px 28px; background:#2563eb; color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:500; cursor:pointer; font-family:"DM Sans",sans-serif; transition:all 0.2s; }
+  .cover-btn-primary:hover { background:#1d4ed8; transform:translateY(-1px); }
+  .cover-btn-ghost { padding:13px 28px; background:transparent; color:#94a3b8; border:1px solid rgba(255,255,255,0.12); border-radius:10px; font-size:14px; cursor:pointer; font-family:"DM Sans",sans-serif; transition:all 0.2s; }
+  .cover-btn-ghost:hover { border-color:rgba(255,255,255,0.3); color:#fff; }
+  .cover-stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; margin-bottom:20px; animation: fadeUp 0.6s ease 0.2s both; }
+  .cover-stat-card { background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:18px; transition:border-color 0.2s; }
+  .cover-stat-card:hover { border-color:rgba(37,99,235,0.4); }
+  .cover-stat-num { font-size:24px; font-weight:600; color:#fff; margin-bottom:2px; }
+  .cover-stat-lbl { font-size:11px; color:#475569; }
+  .cover-preview { width:100%; background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:18px; margin-bottom:20px; animation: fadeUp 0.6s ease 0.3s both; }
+  .cover-preview-bar { height:5px; border-radius:3px; background:rgba(255,255,255,0.07); margin-bottom:12px; overflow:hidden; }
+  .cover-preview-bar-fill { height:100%; border-radius:3px; background:linear-gradient(90deg,#2563eb,#10b981); }
+  .cover-preview-row { display:flex; justify-content:space-between; font-size:12px; color:#475569; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.04); }
+  .cover-preview-row:last-child { border:none; }
+  .cover-preview-row span:last-child { color:#94a3b8; }
+  .cover-version { font-size:11px; color:#1e293b; text-align:center; animation: fadeUp 0.6s ease 0.5s both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+
+  /* ===== AUTH PAGE ===== */
+  #auth-page { position:fixed; inset:0; z-index:900; background:#03080f; display:none; }
+  #auth-page.visible { display:flex; }
+  .auth-left { flex:1; position:relative; display:flex; flex-direction:column; justify-content:center; padding:80px; overflow:hidden; }
+  .auth-left-bg { position:absolute; inset:0; background:radial-gradient(ellipse at 20% 50%, rgba(37,99,235,0.12) 0%, transparent 60%), radial-gradient(ellipse at 80% 80%, rgba(16,185,129,0.08) 0%, transparent 50%); }
+  .auth-left-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px); background-size:50px 50px; }
+  .auth-left-content { position:relative; z-index:2; }
+  .auth-logo { display:flex; align-items:center; gap:12px; margin-bottom:52px; }
+  .auth-logo-icon { width:44px;height:44px;background:#2563eb;border-radius:12px;display:flex;align-items:center;justify-content:center; }
+  .auth-logo-icon svg { color:#fff; }
+  .auth-logo-text h1 { font-family:"DM Serif Display"; font-size:20px; color:#fff; }
+  .auth-logo-text p { font-size:11px; color:#475569; }
+  .auth-headline { font-family:"DM Serif Display"; font-size:44px; line-height:1.15; color:#fff; margin-bottom:16px; }
+  .auth-headline em { color:#2563eb; font-style:normal; }
+  .auth-tagline { font-size:15px; color:#475569; line-height:1.7; margin-bottom:40px; max-width:360px; }
+  .auth-testimonial { background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07); border-radius:14px; padding:20px 24px; max-width:400px; }
+  .auth-testimonial p { font-size:13px; color:#94a3b8; line-height:1.7; margin-bottom:14px; font-style:italic; }
+  .auth-testimonial-author { display:flex; align-items:center; gap:10px; }
+  .auth-testimonial-avatar { width:36px;height:36px;border-radius:50%;background:rgba(37,99,235,0.3);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:#60a5fa; }
+  .auth-testimonial-info p { font-size:13px; color:#fff; font-weight:500; }
+  .auth-testimonial-info span { font-size:11px; color:#475569; }
+  .auth-right { width:480px; display:flex; align-items:center; justify-content:center; padding:48px 52px; background:#fff; position:relative; }
+  .auth-form-wrap { width:100%; }
+  .auth-tabs { display:flex; gap:0; margin-bottom:32px; border-bottom:2px solid #e2e8f0; }
+  .auth-tab { flex:1; text-align:center; padding:12px; font-size:14px; font-weight:500; color:#94a3b8; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; transition:all 0.2s; }
+  .auth-tab.active { color:#2563eb; border-bottom-color:#2563eb; }
+  .auth-form { display:none; }
+  .auth-form.active { display:block; }
+  .auth-form-title { font-size:22px; font-weight:600; color:#1e293b; margin-bottom:5px; }
+  .auth-form-sub { font-size:13px; color:#64748b; margin-bottom:24px; }
+  .auth-field { margin-bottom:16px; }
+  .auth-field label { display:block; font-size:11.5px; font-weight:500; color:#64748b; text-transform:uppercase; letter-spacing:0.5px; margin-bottom:6px; }
+  .auth-field input, .auth-field select { width:100%; padding:11px 14px; border:1.5px solid #e2e8f0; border-radius:10px; font-size:14px; font-family:"DM Sans",sans-serif; color:#1e293b; background:#f8fafc; outline:none; transition:all 0.2s; }
+  .auth-field input:focus, .auth-field select:focus { border-color:#2563eb; background:#fff; box-shadow:0 0 0 3px rgba(37,99,235,0.08); }
+  .auth-field-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .auth-submit { width:100%; padding:13px; background:#2563eb; color:#fff; border:none; border-radius:10px; font-size:14px; font-weight:500; cursor:pointer; font-family:"DM Sans",sans-serif; transition:all 0.2s; margin-top:6px; }
+  .auth-submit:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,0.3); }
+  .auth-divider { display:flex; align-items:center; gap:12px; margin:18px 0; }
+  .auth-divider::before,.auth-divider::after { content:""; flex:1; height:1px; background:#e2e8f0; }
+  .auth-divider span { font-size:12px; color:#94a3b8; }
+  .auth-demo-btn { width:100%; padding:12px; background:#f8fafc; color:#475569; border:1.5px solid #e2e8f0; border-radius:10px; font-size:13.5px; cursor:pointer; font-family:"DM Sans",sans-serif; transition:all 0.2s; }
+  .auth-demo-btn:hover { border-color:#94a3b8; background:#fff; }
+  .auth-error { background:#fef2f2; color:#dc2626; font-size:13px; padding:10px 14px; border-radius:8px; margin-bottom:14px; border:1px solid #fecaca; display:none; }
+  .auth-success { background:#f0fdf4; color:#16a34a; font-size:13px; padding:10px 14px; border-radius:8px; margin-bottom:14px; border:1px solid #bbf7d0; display:none; }
+  .auth-back { position:absolute; top:20px; left:20px; display:flex; align-items:center; gap:6px; color:#64748b; font-size:13px; cursor:pointer; transition:color 0.2s; background:none; border:none; font-family:"DM Sans",sans-serif; }
+  .auth-back:hover { color:#1e293b; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width:240px; background:var(--sidebar); display:flex; flex-direction:column;
+    position:fixed; top:0; left:0; height:100vh; z-index:100;
+    transition: transform 0.3s;
+  }
+  .sidebar-logo {
+    padding:28px 20px 20px;
+    border-bottom:1px solid rgba(255,255,255,0.07);
+  }
+  .sidebar-logo h1 { font-family:'DM Serif Display'; color:#fff; font-size:20px; letter-spacing:0.5px; }
+  .sidebar-logo span { color:#2563eb; }
+  .sidebar-logo p { color:#94a3b8; font-size:11px; margin-top:2px; }
+  .nav-section { padding:16px 12px 6px; font-size:10px; color:#475569; text-transform:uppercase; letter-spacing:1.5px; }
+  .nav-item {
+    display:flex; align-items:center; gap:10px; padding:10px 16px;
+    color:#94a3b8; cursor:pointer; border-radius:8px; margin:2px 8px;
+    font-size:13.5px; font-weight:400; transition:all 0.15s; user-select:none;
+  }
+  .nav-item:hover { background:var(--sidebar-hover); color:#fff; }
+  .nav-item.active { background:#2563eb; color:#fff; }
+  .nav-item svg { width:16px; height:16px; flex-shrink:0; }
+  .sidebar-bottom { margin-top:auto; padding:16px; border-top:1px solid rgba(255,255,255,0.07); }
+  .user-pill { display:flex; align-items:center; gap:10px; }
+  .user-avatar { width:34px; height:34px; border-radius:50%; background:#2563eb; display:flex; align-items:center; justify-content:center; color:#fff; font-size:13px; font-weight:600; flex-shrink:0; }
+  .user-info p { font-size:13px; color:#fff; font-weight:500; }
+  .user-info span { font-size:11px; color:#64748b; }
+
+  /* MAIN */
+  #main { margin-left:240px; flex:1; display:flex; flex-direction:column; min-height:100vh; }
+  .topbar {
+    background:#fff; border-bottom:1px solid var(--border); padding:0 28px;
+    display:flex; align-items:center; justify-content:space-between; height:60px; position:sticky; top:0; z-index:50;
+  }
+  .topbar h2 { font-size:17px; font-weight:600; color:var(--text); }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .badge-count { background:#ef4444; color:#fff; font-size:10px; padding:2px 6px; border-radius:20px; font-weight:600; }
+  #content { padding:28px; flex:1; }
+
+  /* CARDS */
+  .card { background:var(--card); border-radius:12px; border:1px solid var(--border); }
+  .stat-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-bottom:24px; }
+  .stat-card { background:var(--card); border-radius:12px; border:1px solid var(--border); padding:20px; position:relative; overflow:hidden; }
+  .stat-card::before { content:''; position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; opacity:0.08; }
+  .stat-card.blue::before { background:#2563eb; }
+  .stat-card.green::before { background:#10b981; }
+  .stat-card.amber::before { background:#f59e0b; }
+  .stat-card.red::before { background:#ef4444; }
+  .stat-label { font-size:12px; color:var(--muted); font-weight:500; text-transform:uppercase; letter-spacing:0.5px; }
+  .stat-value { font-size:28px; font-weight:600; margin:6px 0 2px; }
+  .stat-sub { font-size:12px; color:var(--muted); }
+  .stat-icon { position:absolute; top:18px; right:18px; width:36px; height:36px; border-radius:8px; display:flex; align-items:center; justify-content:center; }
+  .blue .stat-icon { background:#eff6ff; color:#2563eb; }
+  .green .stat-icon { background:#f0fdf4; color:#10b981; }
+  .amber .stat-icon { background:#fffbeb; color:#f59e0b; }
+  .red .stat-icon { background:#fef2f2; color:#ef4444; }
+
+  /* TABLE */
+  .table-card { background:var(--card); border-radius:12px; border:1px solid var(--border); overflow:hidden; }
+  .table-header { padding:16px 20px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .table-header h3 { font-size:14px; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  th { background:#f8fafc; text-align:left; padding:11px 16px; font-size:11.5px; font-weight:600; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; border-bottom:1px solid var(--border); }
+  td { padding:12px 16px; font-size:13.5px; border-bottom:1px solid var(--border); }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:#f8fafc; }
+
+  /* BUTTONS */
+  .btn { padding:8px 16px; border-radius:8px; font-size:13px; font-weight:500; cursor:pointer; border:none; font-family:'DM Sans',sans-serif; transition:all 0.15s; }
+  .btn-primary { background:#2563eb; color:#fff; }
+  .btn-primary:hover { background:#1d4ed8; }
+  .btn-success { background:#10b981; color:#fff; }
+  .btn-success:hover { background:#059669; }
+  .btn-danger { background:#ef4444; color:#fff; }
+  .btn-danger:hover { background:#dc2626; }
+  .btn-outline { background:transparent; border:1px solid var(--border); color:var(--text); }
+  .btn-outline:hover { background:var(--bg); }
+  .btn-sm { padding:5px 11px; font-size:12px; border-radius:6px; }
+
+  /* FORMS */
+  .form-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .form-group { display:flex; flex-direction:column; gap:5px; }
+  .form-group label { font-size:12px; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:0.4px; }
+  .form-group input, .form-group select, .form-group textarea {
+    padding:9px 12px; border-radius:8px; border:1px solid var(--border);
+    font-size:13.5px; font-family:'DM Sans',sans-serif; background:var(--input-bg);
+    color:var(--text); outline:none; transition:border-color 0.15s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:#2563eb; background:#fff; }
+
+  /* MODAL */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:200;
+    display:none; align-items:center; justify-content:center;
+  }
+  .modal-overlay.open { display:flex; }
+  .modal { background:#fff; border-radius:16px; padding:28px; width:560px; max-width:95vw; max-height:90vh; overflow-y:auto; }
+  .modal-title { font-size:16px; font-weight:600; margin-bottom:20px; display:flex; align-items:center; justify-content:space-between; }
+  .modal-title button { background:none; border:none; cursor:pointer; color:var(--muted); font-size:18px; }
+
+  /* STATUS BADGES */
+  .badge { display:inline-block; padding:3px 9px; border-radius:20px; font-size:11.5px; font-weight:500; }
+  .badge-green { background:#f0fdf4; color:#16a34a; }
+  .badge-blue { background:#eff6ff; color:#2563eb; }
+  .badge-amber { background:#fffbeb; color:#d97706; }
+  .badge-red { background:#fef2f2; color:#dc2626; }
+  .badge-gray { background:#f1f5f9; color:#64748b; }
+
+  /* TABS */
+  .tabs { display:flex; gap:4px; margin-bottom:20px; background:#f1f5f9; padding:4px; border-radius:10px; width:fit-content; }
+  .tab { padding:7px 18px; border-radius:7px; cursor:pointer; font-size:13px; font-weight:500; color:var(--muted); transition:all 0.15s; }
+  .tab.active { background:#fff; color:var(--text); box-shadow:0 1px 4px rgba(0,0,0,0.08); }
+
+  /* PAGE */
+  .page { display:none; }
+  .page.active { display:block; }
+  .page-title { font-size:22px; font-weight:600; font-family:'DM Serif Display'; margin-bottom:20px; color:var(--text); }
+
+  /* SEARCH */
+  .search-bar { position:relative; }
+  .search-bar input { padding:9px 12px 9px 36px; width:220px; }
+  .search-bar svg { position:absolute; left:10px; top:50%; transform:translateY(-50%); color:var(--muted); width:15px; height:15px; }
+
+  /* GRID LAYOUT */
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  .three-col { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; }
+  .full-card { padding:20px; }
+
+  /* CALENDAR GRID */
+  .cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; }
+  .cal-day { aspect-ratio:1; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:12px; cursor:pointer; transition:background 0.1s; position:relative; }
+  .cal-day:hover { background:#eff6ff; }
+  .cal-day.today { background:#2563eb; color:#fff; font-weight:700; }
+  .cal-day.has-appt::after { content:''; width:5px; height:5px; border-radius:50%; background:#10b981; position:absolute; bottom:4px; }
+  .cal-day.today.has-appt::after { background:#fff; }
+
+  /* PROGRESS */
+  .progress { background:#e2e8f0; border-radius:99px; height:6px; overflow:hidden; }
+  .progress-bar { height:100%; border-radius:99px; transition:width 0.3s; }
+
+  /* ALERTS */
+  .alert { padding:12px 16px; border-radius:10px; font-size:13.5px; margin-bottom:12px; display:flex; align-items:center; gap:10px; }
+  .alert-warning { background:#fffbeb; border:1px solid #fcd34d; color:#92400e; }
+  .alert-info { background:#eff6ff; border:1px solid #bfdbfe; color:#1e40af; }
+</style>
+</head>
+<body>
+
+<!-- ===== COVER PAGE ===== -->
+<div id="cover-page">
+  <div class="cover-bg">
+    <div class="cover-grid"></div>
+    <div class="cover-orb o1"></div>
+    <div class="cover-orb o2"></div>
+    <div class="cover-orb o3"></div>
+  </div>
+  <div class="cover-content">
+    <div class="cover-left">
+      <div class="cover-badge">
+        <div class="cover-badge-dot"></div>
+        MediCore HMS v2.0 — Now Live
+      </div>
+      <h1 class="cover-title">Smart<br>Hospital<br><span>Management</span></h1>
+      <p class="cover-subtitle">A complete digital solution for modern hospitals. Manage patients, appointments, billing, pharmacy and more — all in one place.</p>
+      <div class="cover-features">
+        <div class="cover-feat"><div class="cover-feat-icon">👤</div>Patient Records</div>
+        <div class="cover-feat"><div class="cover-feat-icon">📅</div>Appointments</div>
+        <div class="cover-feat"><div class="cover-feat-icon">💊</div>Pharmacy</div>
+        <div class="cover-feat"><div class="cover-feat-icon">🧾</div>Billing</div>
+        <div class="cover-feat"><div class="cover-feat-icon">🛏️</div>Bed Management</div>
+        <div class="cover-feat"><div class="cover-feat-icon">📊</div>Live Dashboard</div>
+      </div>
+      <div class="cover-actions">
+        <button class="cover-btn-primary" onclick="goToAuth()">Get Started →</button>
+        <button class="cover-btn-ghost" onclick="skipToApp()">Demo Access</button>
+      </div>
+    </div>
+    <div class="cover-right">
+      <div class="cover-stats">
+        <div class="cover-stat-card"><div class="cover-stat-num">8+</div><div class="cover-stat-lbl">Modules</div></div>
+        <div class="cover-stat-card"><div class="cover-stat-num">100%</div><div class="cover-stat-lbl">Offline Ready</div></div>
+        <div class="cover-stat-card"><div class="cover-stat-num">∞</div><div class="cover-stat-lbl">Data Storage</div></div>
+        <div class="cover-stat-card"><div class="cover-stat-num">Free</div><div class="cover-stat-lbl">Open Source</div></div>
+      </div>
+      <div class="cover-preview">
+        <div style="font-size:11px;color:#334155;margin-bottom:12px;text-transform:uppercase;letter-spacing:1px;">System Overview</div>
+        <div class="cover-preview-bar"><div class="cover-preview-bar-fill" style="width:82%"></div></div>
+        <div class="cover-preview-row"><span>Patient Capacity</span><span>82%</span></div>
+        <div class="cover-preview-row"><span>Beds Occupied</span><span>67%</span></div>
+        <div class="cover-preview-row"><span>Appointments Today</span><span>24</span></div>
+        <div class="cover-preview-row"><span>Revenue This Month</span><span>₹4.2L</span></div>
+        <div class="cover-preview-row"><span>Staff On Duty</span><span>38</span></div>
+      </div>
+      <div class="cover-version">MediCore HMS · Built with HTML, CSS and JavaScript<br>Nashik General Hospital · 2025</div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== AUTH PAGE ===== -->
+<div id="auth-page">
+  <div class="auth-left">
+    <div class="auth-left-bg"></div>
+    <div class="auth-left-grid"></div>
+    <div class="auth-left-content">
+      <div class="auth-logo">
+        <div class="auth-logo-icon">
+          <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        </div>
+        <div class="auth-logo-text">
+          <h1>MediCore HMS</h1>
+          <p>Hospital Management System</p>
+        </div>
+      </div>
+      <h2 class="auth-headline">Care Delivered<br>with <em>Precision</em></h2>
+      <p class="auth-tagline">Streamline every aspect of your hospital operations. From patient intake to discharge — all in one unified platform.</p>
+      <div class="auth-testimonial">
+        <p>"MediCore HMS transformed how we manage our 200-bed hospital. Appointments, billing, pharmacy — everything is seamless now."</p>
+        <div class="auth-testimonial-author">
+          <div class="auth-testimonial-avatar">SP</div>
+          <div class="auth-testimonial-info">
+            <p>Dr. Suresh Patil</p>
+            <span>Chief Medical Officer, City General Hospital</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="auth-right">
+    <button class="auth-back" onclick="goToCover()">← Back to Home</button>
+    <div class="auth-form-wrap">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchTab('login')">Sign In</div>
+        <div class="auth-tab" onclick="switchTab('signup')">Create Account</div>
+      </div>
+      <!-- LOGIN -->
+      <div class="auth-form active" id="auth-login">
+        <h2 class="auth-form-title">Welcome back</h2>
+        <p class="auth-form-sub">Sign in to your hospital account</p>
+        <div class="auth-error" id="login-error"></div>
+        <div class="auth-field"><label>Email Address</label><input type="email" id="login-email" placeholder="admin@hospital.com"></div>
+        <div class="auth-field"><label>Password</label><input type="password" id="login-password" placeholder="Enter your password"></div>
+        <div class="auth-field"><label>Role</label>
+          <select id="login-role">
+            <option value="Admin">Administrator</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Receptionist">Receptionist</option>
+            <option value="Pharmacist">Pharmacist</option>
+          </select>
+        </div>
+        <button class="auth-submit" onclick="doLogin()">Sign In to Dashboard</button>
+        <div class="auth-divider"><span>or</span></div>
+        <button class="auth-demo-btn" onclick="demoLogin()">🚀 Use Demo Credentials</button>
+      </div>
+      <!-- SIGNUP -->
+      <div class="auth-form" id="auth-signup">
+        <h2 class="auth-form-title">Create account</h2>
+        <p class="auth-form-sub">Set up your hospital staff account</p>
+        <div class="auth-success" id="signup-success"></div>
+        <div class="auth-error" id="signup-error"></div>
+        <div class="auth-field-row">
+          <div class="auth-field"><label>First Name</label><input type="text" id="signup-fname" placeholder="Rahul"></div>
+          <div class="auth-field"><label>Last Name</label><input type="text" id="signup-lname" placeholder="Sharma"></div>
+        </div>
+        <div class="auth-field"><label>Email Address</label><input type="email" id="signup-email" placeholder="you@hospital.com"></div>
+        <div class="auth-field"><label>Role</label>
+          <select id="signup-role">
+            <option value="Admin">Administrator</option>
+            <option value="Doctor">Doctor</option>
+            <option value="Receptionist">Receptionist</option>
+            <option value="Pharmacist">Pharmacist</option>
+            <option value="Nurse">Nurse</option>
+          </select>
+        </div>
+        <div class="auth-field"><label>Password</label><input type="password" id="signup-password" placeholder="Min. 6 characters"></div>
+        <div class="auth-field"><label>Confirm Password</label><input type="password" id="signup-confirm" placeholder="Repeat password"></div>
+        <button class="auth-submit" onclick="doSignup()">Create Account</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SIDEBAR -->
+<div id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Medi<span>Core</span></h1>
+    <p>Hospital Management System</p>
+  </div>
+
+  <div class="nav-section">Main</div>
+  <div class="nav-item active" onclick="showPage('dashboard',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1" stroke-width="2"/></svg>
+    Dashboard
+  </div>
+
+  <div class="nav-section">Clinical</div>
+  <div class="nav-item" onclick="showPage('patients',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    Patients
+  </div>
+  <div class="nav-item" onclick="showPage('doctors',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M8 6h.01M8 10h.01M8 14h.01M16 6h.01M16 10h.01M16 14h.01M12 2a10 10 0 1 0 0 20A10 10 0 0 0 12 2z"/></svg>
+    Doctors
+  </div>
+  <div class="nav-item" onclick="showPage('appointments',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Appointments
+  </div>
+
+  <div class="nav-section">Operations</div>
+  <div class="nav-item" onclick="showPage('beds',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M3 12h18M3 12V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 12v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg>
+    Beds & Wards
+  </div>
+  <div class="nav-item" onclick="showPage('pharmacy',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93 4.93 19.07"/></svg>
+    Pharmacy
+  </div>
+  <div class="nav-item" onclick="showPage('billing',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+    Billing
+  </div>
+  <div class="nav-item" onclick="showPage('staff',this)">
+    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="23" y1="11" x2="17" y2="11"/><line x1="20" y1="8" x2="20" y2="14"/></svg>
+    Staff
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="user-avatar">AD</div>
+      <div class="user-info">
+        <p>Admin</p>
+        <span>Administrator</span>
+      </div>
+    </div>
+    <button onclick="doLogout()" style="display:flex;align-items:center;gap:8px;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.2);color:#f87171;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-family:'DM Sans',sans-serif;width:100%;margin-top:10px;transition:all 0.15s;" onmouseover="this.style.background='rgba(239,68,68,0.2)'" onmouseout="this.style.background='rgba(239,68,68,0.1)'">
+      <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sign Out
+    </button>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div id="main">
+  <div class="topbar">
+    <h2 id="page-title">Dashboard</h2>
+    <div class="topbar-right">
+      <div id="topbar-date" style="font-size:13px;color:var(--muted);"></div>
+      <button class="btn btn-primary" id="topbar-btn" onclick="topbarAction()">+ Add Patient</button>
+    </div>
+  </div>
+
+  <div id="content">
+
+    <!-- DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card blue">
+          <div class="stat-icon"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+          <div class="stat-label">Total Patients</div>
+          <div class="stat-value" id="dash-patients">0</div>
+          <div class="stat-sub">Registered</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></div>
+          <div class="stat-label">Appointments Today</div>
+          <div class="stat-value" id="dash-appts">0</div>
+          <div class="stat-sub">Scheduled</div>
+        </div>
+        <div class="stat-card amber">
+          <div class="stat-icon"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><path d="M3 12h18M3 12V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v5M3 12v5a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-5"/></svg></div>
+          <div class="stat-label">Beds Available</div>
+          <div class="stat-value" id="dash-beds">0</div>
+          <div class="stat-sub">of <span id="dash-beds-total">0</span> total</div>
+        </div>
+        <div class="stat-card red">
+          <div class="stat-icon"><svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg></div>
+          <div class="stat-label">Revenue (₹)</div>
+          <div class="stat-value" id="dash-revenue">0</div>
+          <div class="stat-sub">Total billed</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Recent Patients</h3>
+            <button class="btn btn-outline btn-sm" onclick="showPage('patients',document.querySelector('[onclick*=patients]'))">View All</button>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th>Age</th><th>Blood</th><th>Status</th></tr></thead>
+            <tbody id="dash-patients-table"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No patients yet</td></tr></tbody>
+          </table>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Today's Appointments</h3>
+            <button class="btn btn-outline btn-sm" onclick="showPage('appointments',document.querySelector('[onclick*=appointments]'))">View All</button>
+          </div>
+          <table>
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody id="dash-appts-table"><tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No appointments yet</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="margin-top:20px;" class="two-col">
+        <div class="card full-card">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:14px;">Low Stock Medicines</h3>
+          <div id="dash-lowstock"><p style="font-size:13px;color:var(--muted)">No low stock items</p></div>
+        </div>
+        <div class="card full-card">
+          <h3 style="font-size:14px;font-weight:600;margin-bottom:14px;">Bed Occupancy by Ward</h3>
+          <div id="dash-ward-occ"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PATIENTS -->
+    <div class="page" id="page-patients">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Patients</h2>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <div class="search-bar">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search patients..." id="patient-search" oninput="renderPatients()">
+          </div>
+          <button class="btn btn-primary" onclick="openModal('modal-patient')">+ Add Patient</button>
+        </div>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Blood</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="patients-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- DOCTORS -->
+    <div class="page" id="page-doctors">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Doctors</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-doctor')">+ Add Doctor</button>
+      </div>
+      <div id="doctors-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;"></div>
+    </div>
+
+    <!-- APPOINTMENTS -->
+    <div class="page" id="page-appointments">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Appointments</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-appointment')">+ Book Appointment</button>
+      </div>
+      <div class="two-col">
+        <div>
+          <div class="card full-card" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+              <span style="font-size:14px;font-weight:600;" id="cal-month-label"></span>
+              <div style="display:flex;gap:6px;">
+                <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">‹</button>
+                <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">›</button>
+              </div>
+            </div>
+            <div class="cal-grid" style="margin-bottom:8px;">
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">Su</div>
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">Mo</div>
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">Tu</div>
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">We</div>
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">Th</div>
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">Fr</div>
+              <div style="text-align:center;font-size:11px;color:var(--muted);font-weight:600;">Sa</div>
+            </div>
+            <div class="cal-grid" id="cal-grid"></div>
+          </div>
+        </div>
+        <div class="table-card">
+          <div class="table-header"><h3 id="appt-list-title">All Appointments</h3></div>
+          <table>
+            <thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody id="appointments-table"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- BEDS -->
+    <div class="page" id="page-beds">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Beds & Wards</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-bed')">+ Add Bed</button>
+      </div>
+      <div id="wards-container"></div>
+    </div>
+
+    <!-- PHARMACY -->
+    <div class="page" id="page-pharmacy">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Pharmacy</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-medicine')">+ Add Medicine</button>
+      </div>
+      <div class="alert alert-warning" id="pharmacy-alert" style="display:none">
+        ⚠ Some medicines are running low on stock!
+      </div>
+      <div class="table-card">
+        <div class="table-header">
+          <h3>Medicine Inventory</h3>
+          <div class="search-bar">
+            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input type="text" placeholder="Search medicines..." id="med-search" oninput="renderMedicines()">
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>Name</th><th>Category</th><th>Stock (units)</th><th>Price (₹)</th><th>Expiry</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="medicines-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- BILLING -->
+    <div class="page" id="page-billing">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Billing</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-bill')">+ Generate Bill</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>Bill ID</th><th>Patient</th><th>Date</th><th>Amount (₹)</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="bills-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STAFF -->
+    <div class="page" id="page-staff">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+        <h2 class="page-title" style="margin:0">Staff Management</h2>
+        <button class="btn btn-primary" onclick="openModal('modal-staff')">+ Add Staff</button>
+      </div>
+      <div class="table-card">
+        <table>
+          <thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Department</th><th>Phone</th><th>Shift</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="staff-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Patient Modal -->
+<div class="modal-overlay" id="modal-patient">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="patient-modal-title">Add New Patient</span>
+      <button onclick="closeModal('modal-patient')">✕</button>
+    </div>
+    <input type="hidden" id="patient-edit-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input id="p-name" placeholder="e.g. Rahul Sharma"></div>
+      <div class="form-group"><label>Age</label><input id="p-age" type="number" placeholder="e.g. 35"></div>
+      <div class="form-group"><label>Gender</label>
+        <select id="p-gender"><option>Male</option><option>Female</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Blood Group</label>
+        <select id="p-blood"><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select>
+      </div>
+      <div class="form-group"><label>Phone</label><input id="p-phone" placeholder="e.g. 9876543210"></div>
+      <div class="form-group"><label>Email</label><input id="p-email" placeholder="email@example.com"></div>
+      <div class="form-group" style="grid-column:span 2"><label>Address</label><input id="p-address" placeholder="Full address"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="p-status"><option>Active</option><option>Admitted</option><option>Discharged</option></select>
+      </div>
+      <div class="form-group"><label>Medical History</label><input id="p-history" placeholder="e.g. Diabetes, Hypertension"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-patient')">Cancel</button>
+      <button class="btn btn-primary" onclick="savePatient()">Save Patient</button>
+    </div>
+  </div>
+</div>
+
+<!-- Doctor Modal -->
+<div class="modal-overlay" id="modal-doctor">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Add New Doctor</span>
+      <button onclick="closeModal('modal-doctor')">✕</button>
+    </div>
+    <input type="hidden" id="doctor-edit-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input id="d-name" placeholder="Dr. Full Name"></div>
+      <div class="form-group"><label>Specialization</label><input id="d-spec" placeholder="e.g. Cardiologist"></div>
+      <div class="form-group"><label>Phone</label><input id="d-phone" placeholder="Phone number"></div>
+      <div class="form-group"><label>Email</label><input id="d-email" placeholder="doctor@hospital.com"></div>
+      <div class="form-group"><label>Department</label><input id="d-dept" placeholder="e.g. Cardiology"></div>
+      <div class="form-group"><label>Experience (yrs)</label><input id="d-exp" type="number" placeholder="e.g. 10"></div>
+      <div class="form-group"><label>Availability</label><input id="d-avail" placeholder="e.g. Mon-Fri 9am-5pm"></div>
+      <div class="form-group"><label>Consultation Fee (₹)</label><input id="d-fee" type="number" placeholder="e.g. 500"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-doctor')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDoctor()">Save Doctor</button>
+    </div>
+  </div>
+</div>
+
+<!-- Appointment Modal -->
+<div class="modal-overlay" id="modal-appointment">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Book Appointment</span>
+      <button onclick="closeModal('modal-appointment')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Patient</label><select id="a-patient"></select></div>
+      <div class="form-group"><label>Doctor</label><select id="a-doctor"></select></div>
+      <div class="form-group"><label>Date</label><input id="a-date" type="date"></div>
+      <div class="form-group"><label>Time</label><input id="a-time" type="time"></div>
+      <div class="form-group" style="grid-column:span 2"><label>Reason</label><input id="a-reason" placeholder="Reason for visit"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="a-status"><option>Scheduled</option><option>Completed</option><option>Cancelled</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-appointment')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveAppointment()">Book Appointment</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bed Modal -->
+<div class="modal-overlay" id="modal-bed">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Add Bed</span>
+      <button onclick="closeModal('modal-bed')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Bed Number</label><input id="b-num" placeholder="e.g. B-101"></div>
+      <div class="form-group"><label>Ward</label>
+        <select id="b-ward"><option>General</option><option>ICU</option><option>Pediatric</option><option>Maternity</option><option>Surgery</option><option>Emergency</option></select>
+      </div>
+      <div class="form-group"><label>Type</label>
+        <select id="b-type"><option>Standard</option><option>Semi-Private</option><option>Private</option><option>ICU</option></select>
+      </div>
+      <div class="form-group"><label>Status</label>
+        <select id="b-status"><option>Available</option><option>Occupied</option><option>Maintenance</option></select>
+      </div>
+      <div class="form-group"><label>Patient (if occupied)</label><select id="b-patient"><option value="">-- None --</option></select></div>
+      <div class="form-group"><label>Daily Rate (₹)</label><input id="b-rate" type="number" placeholder="e.g. 1500"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-bed')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBed()">Save Bed</button>
+    </div>
+  </div>
+</div>
+
+<!-- Medicine Modal -->
+<div class="modal-overlay" id="modal-medicine">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="med-modal-title">Add Medicine</span>
+      <button onclick="closeModal('modal-medicine')">✕</button>
+    </div>
+    <input type="hidden" id="med-edit-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Medicine Name</label><input id="m-name" placeholder="e.g. Paracetamol"></div>
+      <div class="form-group"><label>Category</label>
+        <select id="m-cat"><option>Analgesic</option><option>Antibiotic</option><option>Antiviral</option><option>Antifungal</option><option>Cardiovascular</option><option>Diabetes</option><option>Vitamins</option><option>Other</option></select>
+      </div>
+      <div class="form-group"><label>Stock (units)</label><input id="m-stock" type="number" placeholder="e.g. 200"></div>
+      <div class="form-group"><label>Price per unit (₹)</label><input id="m-price" type="number" placeholder="e.g. 5"></div>
+      <div class="form-group"><label>Expiry Date</label><input id="m-expiry" type="date"></div>
+      <div class="form-group"><label>Manufacturer</label><input id="m-mfr" placeholder="e.g. Cipla"></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-medicine')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveMedicine()">Save Medicine</button>
+    </div>
+  </div>
+</div>
+
+<!-- Bill Modal -->
+<div class="modal-overlay" id="modal-bill">
+  <div class="modal">
+    <div class="modal-title">
+      <span>Generate Bill</span>
+      <button onclick="closeModal('modal-bill')">✕</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Patient</label><select id="bill-patient"></select></div>
+      <div class="form-group"><label>Date</label><input id="bill-date" type="date"></div>
+      <div class="form-group"><label>Consultation Fee (₹)</label><input id="bill-consult" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Medicine Charges (₹)</label><input id="bill-medicine" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Bed Charges (₹)</label><input id="bill-bed" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Lab/Test Charges (₹)</label><input id="bill-lab" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Other Charges (₹)</label><input id="bill-other" type="number" placeholder="0"></div>
+      <div class="form-group"><label>Payment Status</label>
+        <select id="bill-status"><option>Paid</option><option>Pending</option><option>Partial</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-bill')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveBill()">Generate Bill</button>
+    </div>
+  </div>
+</div>
+
+<!-- Staff Modal -->
+<div class="modal-overlay" id="modal-staff">
+  <div class="modal">
+    <div class="modal-title">
+      <span id="staff-modal-title">Add Staff Member</span>
+      <button onclick="closeModal('modal-staff')">✕</button>
+    </div>
+    <input type="hidden" id="staff-edit-id">
+    <div class="form-grid">
+      <div class="form-group"><label>Full Name</label><input id="s-name" placeholder="Full Name"></div>
+      <div class="form-group"><label>Role</label>
+        <select id="s-role"><option>Nurse</option><option>Receptionist</option><option>Lab Technician</option><option>Pharmacist</option><option>Cleaner</option><option>Security</option><option>Admin</option></select>
+      </div>
+      <div class="form-group"><label>Department</label><input id="s-dept" placeholder="e.g. Cardiology"></div>
+      <div class="form-group"><label>Phone</label><input id="s-phone" placeholder="Phone number"></div>
+      <div class="form-group"><label>Email</label><input id="s-email" placeholder="email@hospital.com"></div>
+      <div class="form-group"><label>Shift</label>
+        <select id="s-shift"><option>Morning (6am-2pm)</option><option>Afternoon (2pm-10pm)</option><option>Night (10pm-6am)</option></select>
+      </div>
+      <div class="form-group"><label>Join Date</label><input id="s-join" type="date"></div>
+      <div class="form-group"><label>Status</label>
+        <select id="s-status"><option>Active</option><option>On Leave</option><option>Inactive</option></select>
+      </div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;">
+      <button class="btn btn-outline" onclick="closeModal('modal-staff')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveStaff()">Save Staff</button>
+    </div>
+  </div>
+</div>
+
+<!-- View Bill Modal -->
+<div class="modal-overlay" id="modal-view-bill">
+  <div class="modal" id="bill-print-area">
+    <div class="modal-title">
+      <span>Invoice</span>
+      <button onclick="closeModal('modal-view-bill')">✕</button>
+    </div>
+    <div id="bill-content"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:20px;" id="bill-actions">
+      <button class="btn btn-outline" onclick="closeModal('modal-view-bill')">Close</button>
+      <button class="btn btn-primary" onclick="window.print()">Print Invoice</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA STORE =====
+const DB = {
+  get(k) { try { return JSON.parse(localStorage.getItem('hms_'+k))||[]; } catch { return []; } },
+  set(k,v) { localStorage.setItem('hms_'+k, JSON.stringify(v)); },
+  nextId(k) {
+    const items = this.get(k);
+    if(!items.length) return 1;
+    return Math.max(...items.map(x=>x.id||0))+1;
+  }
+};
+
+// ===== PAGE NAV =====
+const PAGE_CONFIG = {
+  dashboard: { title:'Dashboard', btn:'+ Add Patient', action:()=>openModal('modal-patient') },
+  patients: { title:'Patients', btn:'+ Add Patient', action:()=>openModal('modal-patient') },
+  doctors: { title:'Doctors', btn:'+ Add Doctor', action:()=>openModal('modal-doctor') },
+  appointments: { title:'Appointments', btn:'+ Book Appointment', action:()=>openModal('modal-appointment') },
+  beds: { title:'Beds & Wards', btn:'+ Add Bed', action:()=>openModal('modal-bed') },
+  pharmacy: { title:'Pharmacy', btn:'+ Add Medicine', action:()=>openModal('modal-medicine') },
+  billing: { title:'Billing', btn:'+ Generate Bill', action:()=>openModal('modal-bill') },
+  staff: { title:'Staff', btn:'+ Add Staff', action:()=>openModal('modal-staff') },
+};
+
+function showPage(name, el) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const cfg = PAGE_CONFIG[name];
+  document.getElementById('page-title').textContent = cfg.title;
+  const btn = document.getElementById('topbar-btn');
+  btn.textContent = cfg.btn;
+  // Re-render pages
+  if(name==='patients') renderPatients();
+  if(name==='doctors') renderDoctors();
+  if(name==='appointments') { renderAppointments(); renderCalendar(); }
+  if(name==='beds') renderBeds();
+  if(name==='pharmacy') renderMedicines();
+  if(name==='billing') renderBills();
+  if(name==='staff') renderStaff();
+  if(name==='dashboard') renderDashboard();
+}
+
+function topbarAction() {
+  const active = document.querySelector('.nav-item.active');
+  const name = active.getAttribute('onclick').match(/showPage\('(\w+)'/)[1];
+  PAGE_CONFIG[name].action();
+}
+
+// ===== MODAL =====
+function openModal(id) {
+  document.getElementById(id).classList.add('open');
+  if(id==='modal-appointment') populateSelects();
+  if(id==='modal-bill') { populateBillSelect(); document.getElementById('bill-date').value=today(); }
+  if(id==='modal-bed') populateBedPatient();
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+document.querySelectorAll('.modal-overlay').forEach(m=>{
+  m.addEventListener('click',e=>{ if(e.target===m) m.classList.remove('open'); });
+});
+
+function today() { return new Date().toISOString().split('T')[0]; }
+
+// ===== PATIENTS =====
+function savePatient() {
+  const editId = document.getElementById('patient-edit-id').value;
+  const patients = DB.get('patients');
+  const p = {
+    id: editId ? parseInt(editId) : DB.nextId('patients'),
+    name: document.getElementById('p-name').value.trim(),
+    age: document.getElementById('p-age').value,
+    gender: document.getElementById('p-gender').value,
+    blood: document.getElementById('p-blood').value,
+    phone: document.getElementById('p-phone').value.trim(),
+    email: document.getElementById('p-email').value.trim(),
+    address: document.getElementById('p-address').value.trim(),
+    status: document.getElementById('p-status').value,
+    history: document.getElementById('p-history').value.trim(),
+    date: today()
+  };
+  if(!p.name||!p.age) return alert('Name and age are required.');
+  if(editId) {
+    const idx = patients.findIndex(x=>x.id===parseInt(editId));
+    patients[idx]=p;
+  } else { patients.push(p); }
+  DB.set('patients',patients);
+  closeModal('modal-patient');
+  clearPatientForm();
+  renderPatients();
+  renderDashboard();
+}
+function clearPatientForm() {
+  ['p-name','p-age','p-phone','p-email','p-address','p-history'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('patient-edit-id').value='';
+  document.getElementById('patient-modal-title').textContent='Add New Patient';
+}
+function editPatient(id) {
+  const p = DB.get('patients').find(x=>x.id===id);
+  if(!p) return;
+  document.getElementById('patient-edit-id').value=p.id;
+  document.getElementById('p-name').value=p.name;
+  document.getElementById('p-age').value=p.age;
+  document.getElementById('p-gender').value=p.gender;
+  document.getElementById('p-blood').value=p.blood;
+  document.getElementById('p-phone').value=p.phone;
+  document.getElementById('p-email').value=p.email;
+  document.getElementById('p-address').value=p.address;
+  document.getElementById('p-status').value=p.status;
+  document.getElementById('p-history').value=p.history;
+  document.getElementById('patient-modal-title').textContent='Edit Patient';
+  openModal('modal-patient');
+}
+function deletePatient(id) {
+  if(!confirm('Delete this patient?')) return;
+  DB.set('patients', DB.get('patients').filter(x=>x.id!==id));
+  renderPatients(); renderDashboard();
+}
+function renderPatients() {
+  const q = document.getElementById('patient-search').value.toLowerCase();
+  const patients = DB.get('patients').filter(p=>!q||p.name.toLowerCase().includes(q)||p.phone.includes(q));
+  const tbody = document.getElementById('patients-table');
+  if(!patients.length) { tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No patients found</td></tr>'; return; }
+  tbody.innerHTML = patients.map(p=>`
+    <tr>
+      <td><span style="color:var(--muted);font-size:12px">#${p.id}</span></td>
+      <td><strong>${p.name}</strong></td>
+      <td>${p.age}</td>
+      <td>${p.gender}</td>
+      <td><span class="badge badge-red">${p.blood}</span></td>
+      <td>${p.phone}</td>
+      <td>${statusBadge(p.status)}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editPatient(${p.id})">Edit</button>
+        <button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:none;margin-left:4px" onclick="deletePatient(${p.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== DOCTORS =====
+function saveDoctor() {
+  const editId = document.getElementById('doctor-edit-id').value;
+  const doctors = DB.get('doctors');
+  const d = {
+    id: editId ? parseInt(editId) : DB.nextId('doctors'),
+    name: document.getElementById('d-name').value.trim(),
+    spec: document.getElementById('d-spec').value.trim(),
+    phone: document.getElementById('d-phone').value.trim(),
+    email: document.getElementById('d-email').value.trim(),
+    dept: document.getElementById('d-dept').value.trim(),
+    exp: document.getElementById('d-exp').value,
+    avail: document.getElementById('d-avail').value.trim(),
+    fee: document.getElementById('d-fee').value,
+  };
+  if(!d.name) return alert('Name is required.');
+  if(editId) { const idx=doctors.findIndex(x=>x.id===parseInt(editId)); doctors[idx]=d; }
+  else doctors.push(d);
+  DB.set('doctors',doctors);
+  closeModal('modal-doctor');
+  ['d-name','d-spec','d-phone','d-email','d-dept','d-exp','d-avail','d-fee'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('doctor-edit-id').value='';
+  renderDoctors();
+}
+const DOC_COLORS=['blue','green','amber','red'];
+function renderDoctors() {
+  const doctors = DB.get('doctors');
+  const grid = document.getElementById('doctors-grid');
+  if(!doctors.length) { grid.innerHTML='<p style="color:var(--muted);font-size:14px">No doctors added yet.</p>'; return; }
+  grid.innerHTML = doctors.map((d,i)=>{
+    const col=DOC_COLORS[i%4];
+    const colors={blue:'#eff6ff:#2563eb',green:'#f0fdf4:#16a34a',amber:'#fffbeb:#d97706',red:'#fef2f2:#dc2626'};
+    const [bg,fg]=colors[col].split(':');
+    return `
+    <div class="card" style="padding:20px;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px;">
+        <div style="width:46px;height:46px;border-radius:50%;background:${bg};display:flex;align-items:center;justify-content:center;font-weight:600;font-size:15px;color:${fg}">${d.name.split(' ').map(x=>x[0]).join('').slice(0,2)}</div>
+        <div>
+          <p style="font-weight:600;font-size:14px;margin-bottom:2px">${d.name}</p>
+          <p style="font-size:12px;color:var(--muted)">${d.spec||'—'}</p>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;border-top:1px solid var(--border);padding-top:12px;">
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Dept</span><span>${d.dept||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Experience</span><span>${d.exp||'—'} yrs</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Availability</span><span style="font-size:12px">${d.avail||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Fee</span><span style="font-weight:600">₹${d.fee||'—'}</span></div>
+        <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted)">Phone</span><span>${d.phone||'—'}</span></div>
+      </div>
+      <div style="margin-top:12px;display:flex;gap:6px;">
+        <button class="btn btn-outline btn-sm" style="flex:1" onclick="editDoctor(${d.id})">Edit</button>
+        <button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:none;flex:1" onclick="deleteDoctor(${d.id})">Delete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+function editDoctor(id) {
+  const d = DB.get('doctors').find(x=>x.id===id); if(!d) return;
+  document.getElementById('doctor-edit-id').value=d.id;
+  document.getElementById('d-name').value=d.name;
+  document.getElementById('d-spec').value=d.spec;
+  document.getElementById('d-phone').value=d.phone;
+  document.getElementById('d-email').value=d.email;
+  document.getElementById('d-dept').value=d.dept;
+  document.getElementById('d-exp').value=d.exp;
+  document.getElementById('d-avail').value=d.avail;
+  document.getElementById('d-fee').value=d.fee;
+  openModal('modal-doctor');
+}
+function deleteDoctor(id) {
+  if(!confirm('Delete this doctor?')) return;
+  DB.set('doctors',DB.get('doctors').filter(x=>x.id!==id));
+  renderDoctors();
+}
+
+// ===== APPOINTMENTS =====
+let calYear = new Date().getFullYear(), calMonth = new Date().getMonth();
+let selectedCalDate = null;
+
+function populateSelects() {
+  const ps = DB.get('patients'), ds = DB.get('doctors');
+  document.getElementById('a-patient').innerHTML = ps.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')||'<option>No patients</option>';
+  document.getElementById('a-doctor').innerHTML = ds.map(d=>`<option value="${d.id}">${d.name}</option>`).join('')||'<option>No doctors</option>';
+  document.getElementById('a-date').value = today();
+}
+function saveAppointment() {
+  const appts = DB.get('appointments');
+  const ps = DB.get('patients'), ds = DB.get('doctors');
+  const pid = document.getElementById('a-patient').value;
+  const did = document.getElementById('a-doctor').value;
+  const patient = ps.find(p=>p.id==pid);
+  const doctor = ds.find(d=>d.id==did);
+  const a = {
+    id: DB.nextId('appointments'),
+    patientId: pid, patientName: patient ? patient.name : 'Unknown',
+    doctorId: did, doctorName: doctor ? doctor.name : 'Unknown',
+    date: document.getElementById('a-date').value,
+    time: document.getElementById('a-time').value,
+    reason: document.getElementById('a-reason').value.trim(),
+    status: document.getElementById('a-status').value,
+  };
+  appts.push(a);
+  DB.set('appointments',appts);
+  closeModal('modal-appointment');
+  renderAppointments(); renderCalendar(); renderDashboard();
+}
+function deleteAppointment(id) {
+  if(!confirm('Delete appointment?')) return;
+  DB.set('appointments',DB.get('appointments').filter(x=>x.id!==id));
+  renderAppointments(); renderCalendar(); renderDashboard();
+}
+function changeMonth(dir) { calMonth+=dir; if(calMonth>11){calMonth=0;calYear++;} if(calMonth<0){calMonth=11;calYear--;} renderCalendar(); }
+
+function renderCalendar() {
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  document.getElementById('cal-month-label').textContent=`${months[calMonth]} ${calYear}`;
+  const appts = DB.get('appointments');
+  const apptDates = new Set(appts.filter(a=>{ const d=new Date(a.date); return d.getMonth()===calMonth&&d.getFullYear()===calYear; }).map(a=>new Date(a.date).getDate()));
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const todayD=new Date();
+  let html='';
+  for(let i=0;i<firstDay;i++) html+='<div></div>';
+  for(let d=1;d<=daysInMonth;d++) {
+    const isToday=d===todayD.getDate()&&calMonth===todayD.getMonth()&&calYear===todayD.getFullYear();
+    const hasA=apptDates.has(d);
+    const isSelected=selectedCalDate===d;
+    html+=`<div class="cal-day${isToday?' today':''}${hasA?' has-appt':''}${isSelected&&!isToday?' selected':''}" 
+      style="${isSelected&&!isToday?'background:#eff6ff;color:#2563eb;font-weight:600':''}"
+      onclick="filterByDate(${d})">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function filterByDate(d) {
+  selectedCalDate=d;
+  renderCalendar();
+  const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  renderAppointments(dateStr);
+  document.getElementById('appt-list-title').textContent=`Appointments — ${d} ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][calMonth]}`;
+}
+function renderAppointments(filterDate=null) {
+  let appts = DB.get('appointments');
+  if(filterDate) appts=appts.filter(a=>a.date===filterDate);
+  const tbody=document.getElementById('appointments-table');
+  if(!appts.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No appointments found</td></tr>'; return; }
+  tbody.innerHTML=appts.map(a=>`
+    <tr>
+      <td>${a.patientName}</td>
+      <td>${a.doctorName}</td>
+      <td>${a.date}</td>
+      <td>${a.time||'—'}</td>
+      <td>${statusBadge(a.status)}</td>
+      <td><button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:none" onclick="deleteAppointment(${a.id})">Cancel</button></td>
+    </tr>
+  `).join('');
+}
+
+// ===== BEDS =====
+function populateBedPatient() {
+  const ps = DB.get('patients');
+  document.getElementById('b-patient').innerHTML='<option value="">-- None --</option>'+ps.map(p=>`<option value="${p.id}">${p.name}</option>`).join('');
+}
+function saveBed() {
+  const beds = DB.get('beds');
+  const b = {
+    id: DB.nextId('beds'),
+    num: document.getElementById('b-num').value.trim(),
+    ward: document.getElementById('b-ward').value,
+    type: document.getElementById('b-type').value,
+    status: document.getElementById('b-status').value,
+    patientId: document.getElementById('b-patient').value,
+    rate: document.getElementById('b-rate').value,
+  };
+  if(!b.num) return alert('Bed number required.');
+  beds.push(b);
+  DB.set('beds',beds);
+  closeModal('modal-bed');
+  ['b-num','b-rate'].forEach(id=>document.getElementById(id).value='');
+  renderBeds(); renderDashboard();
+}
+function deleteBed(id) {
+  if(!confirm('Delete bed?')) return;
+  DB.set('beds',DB.get('beds').filter(x=>x.id!==id));
+  renderBeds(); renderDashboard();
+}
+function updateBedStatus(id, status) {
+  const beds = DB.get('beds');
+  const b = beds.find(x=>x.id===id); if(b) b.status=status;
+  DB.set('beds',beds);
+  renderBeds(); renderDashboard();
+}
+function renderBeds() {
+  const beds = DB.get('beds');
+  const wards = [...new Set(beds.map(b=>b.ward))];
+  const patients = DB.get('patients');
+  const container = document.getElementById('wards-container');
+  if(!beds.length) { container.innerHTML='<p style="color:var(--muted);font-size:14px">No beds added yet.</p>'; return; }
+  const allWards=['General','ICU','Pediatric','Maternity','Surgery','Emergency'];
+  const usedWards=[...new Set(beds.map(b=>b.ward))];
+  container.innerHTML = usedWards.map(ward=>{
+    const wBeds = beds.filter(b=>b.ward===ward);
+    const avail=wBeds.filter(b=>b.status==='Available').length;
+    return `
+    <div class="card full-card" style="margin-bottom:16px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <h3 style="font-size:15px;font-weight:600">${ward} Ward</h3>
+          <p style="font-size:12px;color:var(--muted)">${avail} of ${wBeds.length} beds available</p>
+        </div>
+        <div class="progress" style="width:150px;height:8px;">
+          <div class="progress-bar" style="width:${Math.round((avail/wBeds.length)*100)}%;background:${avail>wBeds.length*0.5?'#10b981':'#ef4444'}"></div>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;">
+        ${wBeds.map(b=>{
+          const p=b.patientId?patients.find(x=>x.id==b.patientId):null;
+          const colors={Available:'#f0fdf4:#16a34a',Occupied:'#fef2f2:#dc2626',Maintenance:'#fffbeb:#d97706'};
+          const [bg,fg]=(colors[b.status]||'#f1f5f9:#64748b').split(':');
+          return `<div style="border:1px solid var(--border);border-radius:8px;padding:10px;background:#fff;">
+            <div style="font-size:13px;font-weight:600;margin-bottom:4px">${b.num}</div>
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">${b.type}</div>
+            <span style="font-size:11px;padding:2px 7px;border-radius:20px;background:${bg};color:${fg};font-weight:500">${b.status}</span>
+            ${p?`<div style="font-size:11px;color:var(--muted);margin-top:4px">${p.name}</div>`:''}
+            ${b.rate?`<div style="font-size:11px;color:var(--muted)">₹${b.rate}/day</div>`:''}
+            <div style="margin-top:8px;display:flex;gap:4px;">
+              ${b.status!=='Available'?`<button class="btn btn-outline btn-sm" style="font-size:10px;padding:3px 7px" onclick="updateBedStatus(${b.id},'Available')">Free</button>`:''}
+              ${b.status!=='Occupied'?`<button class="btn btn-sm" style="font-size:10px;padding:3px 7px;background:#fef2f2;color:#dc2626;border:none" onclick="updateBedStatus(${b.id},'Occupied')">Occupy</button>`:''}
+              <button class="btn btn-sm" style="font-size:10px;padding:3px 7px;background:#fef2f2;color:#dc2626;border:none" onclick="deleteBed(${b.id})">Del</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ===== PHARMACY =====
+function saveMedicine() {
+  const editId = document.getElementById('med-edit-id').value;
+  const meds = DB.get('medicines');
+  const m = {
+    id: editId ? parseInt(editId) : DB.nextId('medicines'),
+    name: document.getElementById('m-name').value.trim(),
+    cat: document.getElementById('m-cat').value,
+    stock: parseInt(document.getElementById('m-stock').value)||0,
+    price: parseFloat(document.getElementById('m-price').value)||0,
+    expiry: document.getElementById('m-expiry').value,
+    mfr: document.getElementById('m-mfr').value.trim(),
+  };
+  if(!m.name) return alert('Medicine name required.');
+  if(editId) { const idx=meds.findIndex(x=>x.id===parseInt(editId)); meds[idx]=m; }
+  else meds.push(m);
+  DB.set('medicines',meds);
+  closeModal('modal-medicine');
+  ['m-name','m-stock','m-price','m-expiry','m-mfr'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('med-edit-id').value='';
+  document.getElementById('med-modal-title').textContent='Add Medicine';
+  renderMedicines(); renderDashboard();
+}
+function editMedicine(id) {
+  const m = DB.get('medicines').find(x=>x.id===id); if(!m) return;
+  document.getElementById('med-edit-id').value=m.id;
+  document.getElementById('m-name').value=m.name;
+  document.getElementById('m-cat').value=m.cat;
+  document.getElementById('m-stock').value=m.stock;
+  document.getElementById('m-price').value=m.price;
+  document.getElementById('m-expiry').value=m.expiry;
+  document.getElementById('m-mfr').value=m.mfr;
+  document.getElementById('med-modal-title').textContent='Edit Medicine';
+  openModal('modal-medicine');
+}
+function deleteMedicine(id) {
+  if(!confirm('Delete medicine?')) return;
+  DB.set('medicines',DB.get('medicines').filter(x=>x.id!==id));
+  renderMedicines(); renderDashboard();
+}
+function renderMedicines() {
+  const q = document.getElementById('med-search').value.toLowerCase();
+  const meds = DB.get('medicines').filter(m=>!q||m.name.toLowerCase().includes(q));
+  const tbody=document.getElementById('medicines-table');
+  const hasLow=meds.some(m=>m.stock<20);
+  document.getElementById('pharmacy-alert').style.display=hasLow?'flex':'none';
+  if(!meds.length) { tbody.innerHTML='<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:24px">No medicines found</td></tr>'; return; }
+  tbody.innerHTML=meds.map(m=>{
+    const low=m.stock<20;
+    return `<tr>
+      <td><strong>${m.name}</strong></td>
+      <td><span class="badge badge-blue">${m.cat}</span></td>
+      <td style="color:${low?'#ef4444':'inherit'};font-weight:${low?600:400}">${m.stock}</td>
+      <td>₹${m.price}</td>
+      <td>${m.expiry||'—'}</td>
+      <td>${low?'<span class="badge badge-red">Low Stock</span>':'<span class="badge badge-green">In Stock</span>'}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editMedicine(${m.id})">Edit</button>
+        <button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:none;margin-left:4px" onclick="deleteMedicine(${m.id})">Delete</button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ===== BILLING =====
+function populateBillSelect() {
+  const ps=DB.get('patients');
+  document.getElementById('bill-patient').innerHTML=ps.map(p=>`<option value="${p.id}">${p.name}</option>`).join('')||'<option>No patients</option>';
+}
+function saveBill() {
+  const ps=DB.get('patients');
+  const pid=document.getElementById('bill-patient').value;
+  const patient=ps.find(p=>p.id==pid);
+  const c=parseFloat(document.getElementById('bill-consult').value)||0;
+  const m=parseFloat(document.getElementById('bill-medicine').value)||0;
+  const b=parseFloat(document.getElementById('bill-bed').value)||0;
+  const l=parseFloat(document.getElementById('bill-lab').value)||0;
+  const o=parseFloat(document.getElementById('bill-other').value)||0;
+  const total=c+m+b+l+o;
+  const bill={
+    id:DB.nextId('bills'),
+    patientId:pid,
+    patientName:patient?patient.name:'Unknown',
+    date:document.getElementById('bill-date').value,
+    consult:c, medicine:m, bed:b, lab:l, other:o,
+    total, status:document.getElementById('bill-status').value
+  };
+  const bills=DB.get('bills'); bills.push(bill); DB.set('bills',bills);
+  closeModal('modal-bill');
+  ['bill-consult','bill-medicine','bill-bed','bill-lab','bill-other'].forEach(id=>document.getElementById(id).value='');
+  renderBills(); renderDashboard();
+}
+function deleteBill(id) {
+  if(!confirm('Delete bill?')) return;
+  DB.set('bills',DB.get('bills').filter(x=>x.id!==id));
+  renderBills(); renderDashboard();
+}
+function viewBill(id) {
+  const bill=DB.get('bills').find(x=>x.id===id); if(!bill) return;
+  document.getElementById('bill-content').innerHTML=`
+    <div style="border:1px solid var(--border);border-radius:10px;padding:20px;font-size:13.5px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:16px;">
+        <div><h2 style="font-family:'DM Serif Display';font-size:20px">MediCore HMS</h2><p style="color:var(--muted);font-size:12px">Hospital Management System</p></div>
+        <div style="text-align:right"><p style="font-weight:600">Invoice #${bill.id}</p><p style="color:var(--muted);font-size:12px">${bill.date}</p></div>
+      </div>
+      <div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid var(--border);">
+        <p style="font-weight:600">Bill To:</p>
+        <p>${bill.patientName}</p>
+      </div>
+      <table style="width:100%;font-size:13.5px;margin-bottom:14px;">
+        <tr style="background:#f8fafc"><th style="text-align:left;padding:8px">Item</th><th style="text-align:right;padding:8px">Amount (₹)</th></tr>
+        ${bill.consult?`<tr><td style="padding:7px">Consultation Fee</td><td style="text-align:right;padding:7px">₹${bill.consult}</td></tr>`:''}
+        ${bill.medicine?`<tr><td style="padding:7px">Medicine Charges</td><td style="text-align:right;padding:7px">₹${bill.medicine}</td></tr>`:''}
+        ${bill.bed?`<tr><td style="padding:7px">Bed/Ward Charges</td><td style="text-align:right;padding:7px">₹${bill.bed}</td></tr>`:''}
+        ${bill.lab?`<tr><td style="padding:7px">Lab/Test Charges</td><td style="text-align:right;padding:7px">₹${bill.lab}</td></tr>`:''}
+        ${bill.other?`<tr><td style="padding:7px">Other Charges</td><td style="text-align:right;padding:7px">₹${bill.other}</td></tr>`:''}
+        <tr style="border-top:2px solid var(--border);font-weight:700"><td style="padding:8px">Total</td><td style="text-align:right;padding:8px;color:#2563eb;font-size:16px">₹${bill.total}</td></tr>
+      </table>
+      <div style="text-align:right">${statusBadge(bill.status)}</div>
+    </div>
+  `;
+  openModal('modal-view-bill');
+}
+function renderBills() {
+  const bills=DB.get('bills');
+  const tbody=document.getElementById('bills-table');
+  if(!bills.length) { tbody.innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:24px">No bills generated yet</td></tr>'; return; }
+  tbody.innerHTML=bills.map(b=>`
+    <tr>
+      <td><span style="color:var(--muted)">#${b.id}</span></td>
+      <td>${b.patientName}</td>
+      <td>${b.date}</td>
+      <td style="font-weight:600;color:#2563eb">₹${b.total.toLocaleString('en-IN')}</td>
+      <td>${statusBadge(b.status)}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="viewBill(${b.id})">View</button>
+        <button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:none;margin-left:4px" onclick="deleteBill(${b.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== STAFF =====
+function saveStaff() {
+  const editId=document.getElementById('staff-edit-id').value;
+  const staff=DB.get('staff');
+  const s={
+    id:editId?parseInt(editId):DB.nextId('staff'),
+    name:document.getElementById('s-name').value.trim(),
+    role:document.getElementById('s-role').value,
+    dept:document.getElementById('s-dept').value.trim(),
+    phone:document.getElementById('s-phone').value.trim(),
+    email:document.getElementById('s-email').value.trim(),
+    shift:document.getElementById('s-shift').value,
+    join:document.getElementById('s-join').value,
+    status:document.getElementById('s-status').value,
+  };
+  if(!s.name) return alert('Name required.');
+  if(editId){const idx=staff.findIndex(x=>x.id===parseInt(editId));staff[idx]=s;}
+  else staff.push(s);
+  DB.set('staff',staff);
+  closeModal('modal-staff');
+  ['s-name','s-dept','s-phone','s-email','s-join'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('staff-edit-id').value='';
+  document.getElementById('staff-modal-title').textContent='Add Staff Member';
+  renderStaff();
+}
+function editStaff(id) {
+  const s=DB.get('staff').find(x=>x.id===id); if(!s) return;
+  document.getElementById('staff-edit-id').value=s.id;
+  document.getElementById('s-name').value=s.name;
+  document.getElementById('s-role').value=s.role;
+  document.getElementById('s-dept').value=s.dept;
+  document.getElementById('s-phone').value=s.phone;
+  document.getElementById('s-email').value=s.email;
+  document.getElementById('s-shift').value=s.shift;
+  document.getElementById('s-join').value=s.join;
+  document.getElementById('s-status').value=s.status;
+  document.getElementById('staff-modal-title').textContent='Edit Staff Member';
+  openModal('modal-staff');
+}
+function deleteStaff(id) {
+  if(!confirm('Delete staff member?')) return;
+  DB.set('staff',DB.get('staff').filter(x=>x.id!==id));
+  renderStaff();
+}
+function renderStaff() {
+  const staff=DB.get('staff');
+  const tbody=document.getElementById('staff-table');
+  if(!staff.length) { tbody.innerHTML='<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px">No staff members added yet</td></tr>'; return; }
+  tbody.innerHTML=staff.map(s=>`
+    <tr>
+      <td><span style="color:var(--muted);font-size:12px">#${s.id}</span></td>
+      <td><strong>${s.name}</strong></td>
+      <td><span class="badge badge-blue">${s.role}</span></td>
+      <td>${s.dept||'—'}</td>
+      <td>${s.phone||'—'}</td>
+      <td style="font-size:12px">${s.shift}</td>
+      <td>${statusBadge(s.status)}</td>
+      <td>
+        <button class="btn btn-outline btn-sm" onclick="editStaff(${s.id})">Edit</button>
+        <button class="btn btn-sm" style="background:#fef2f2;color:#dc2626;border:none;margin-left:4px" onclick="deleteStaff(${s.id})">Delete</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const patients=DB.get('patients'), appts=DB.get('appointments'), beds=DB.get('beds'), bills=DB.get('bills'), meds=DB.get('medicines');
+  document.getElementById('dash-patients').textContent=patients.length;
+  const todayStr=today();
+  const todayAppts=appts.filter(a=>a.date===todayStr);
+  document.getElementById('dash-appts').textContent=todayAppts.length;
+  const avail=beds.filter(b=>b.status==='Available').length;
+  document.getElementById('dash-beds').textContent=avail;
+  document.getElementById('dash-beds-total').textContent=beds.length;
+  const rev=bills.filter(b=>b.status==='Paid').reduce((s,b)=>s+b.total,0);
+  document.getElementById('dash-revenue').textContent=rev.toLocaleString('en-IN');
+
+  // Recent patients
+  const pt=document.getElementById('dash-patients-table');
+  const recent=patients.slice(-5).reverse();
+  if(!recent.length) { pt.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No patients yet</td></tr>'; }
+  else pt.innerHTML=recent.map(p=>`<tr><td>${p.name}</td><td>${p.age}</td><td><span class="badge badge-red">${p.blood}</span></td><td>${statusBadge(p.status)}</td></tr>`).join('');
+
+  // Today's appts
+  const at=document.getElementById('dash-appts-table');
+  if(!todayAppts.length) { at.innerHTML='<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px">No appointments today</td></tr>'; }
+  else at.innerHTML=todayAppts.map(a=>`<tr><td>${a.patientName}</td><td>${a.doctorName}</td><td>${a.time||'—'}</td><td>${statusBadge(a.status)}</td></tr>`).join('');
+
+  // Low stock
+  const lowMeds=meds.filter(m=>m.stock<20);
+  const ls=document.getElementById('dash-lowstock');
+  if(!lowMeds.length) ls.innerHTML='<p style="font-size:13px;color:var(--muted)">All medicines stocked</p>';
+  else ls.innerHTML=lowMeds.map(m=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);">
+      <span style="font-size:13.5px">${m.name}</span>
+      <span style="font-size:12px;background:#fef2f2;color:#dc2626;padding:2px 8px;border-radius:20px">${m.stock} left</span>
+    </div>
+  `).join('');
+
+  // Ward occupancy
+  const wo=document.getElementById('dash-ward-occ');
+  const wardList=[...new Set(beds.map(b=>b.ward))];
+  if(!wardList.length) { wo.innerHTML='<p style="font-size:13px;color:var(--muted)">No wards configured</p>'; return; }
+  wo.innerHTML=wardList.map(w=>{
+    const wb=beds.filter(b=>b.ward===w);
+    const occ=wb.filter(b=>b.status==='Occupied').length;
+    const pct=wb.length?Math.round((occ/wb.length)*100):0;
+    return `<div style="margin-bottom:12px;">
+      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+        <span>${w}</span><span style="color:var(--muted)">${occ}/${wb.length}</span>
+      </div>
+      <div class="progress"><div class="progress-bar" style="width:${pct}%;background:${pct>80?'#ef4444':pct>50?'#f59e0b':'#10b981'}"></div></div>
+    </div>`;
+  }).join('');
+}
+
+// ===== STATUS BADGE =====
+function statusBadge(status) {
+  const map={
+    Active:'badge-green', Admitted:'badge-blue', Discharged:'badge-gray',
+    Scheduled:'badge-blue', Completed:'badge-green', Cancelled:'badge-red',
+    Available:'badge-green', Occupied:'badge-red', Maintenance:'badge-amber',
+    Paid:'badge-green', Pending:'badge-amber', Partial:'badge-blue',
+    'On Leave':'badge-amber', Inactive:'badge-red',
+  };
+  return `<span class="badge ${map[status]||'badge-gray'}">${status}</span>`;
+}
+
+// ===== INIT =====
+document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('en-IN',{weekday:'short',year:'numeric',month:'short',day:'numeric'});
+renderDashboard();
+renderCalendar();
+
+// Seed demo data if empty
+if(!DB.get('patients').length) {
+  const demos=[
+    {id:1,name:'Rahul Sharma',age:42,gender:'Male',blood:'B+',phone:'9876543210',email:'rahul@email.com',address:'Nashik, MH',status:'Active',history:'Hypertension',date:today()},
+    {id:2,name:'Priya Mehta',age:29,gender:'Female',blood:'A+',phone:'9123456789',email:'priya@email.com',address:'Pune, MH',status:'Admitted',history:'Diabetic',date:today()},
+    {id:3,name:'Ajay Kulkarni',age:55,gender:'Male',blood:'O+',phone:'9000012345',email:'ajay@email.com',address:'Mumbai, MH',status:'Discharged',history:'Cardiac',date:today()},
+  ];
+  DB.set('patients',demos);
+}
+if(!DB.get('doctors').length) {
+  DB.set('doctors',[
+    {id:1,name:'Dr. Suresh Patil',spec:'Cardiologist',phone:'9871234560',email:'suresh@hospital.com',dept:'Cardiology',exp:15,avail:'Mon-Fri 9am-5pm',fee:800},
+    {id:2,name:'Dr. Anjali Desai',spec:'Pediatrician',phone:'9812345678',email:'anjali@hospital.com',dept:'Pediatrics',exp:10,avail:'Mon-Sat 10am-4pm',fee:600},
+  ]);
+}
+if(!DB.get('beds').length) {
+  DB.set('beds',[
+    {id:1,num:'G-101',ward:'General',type:'Standard',status:'Available',patientId:'',rate:800},
+    {id:2,num:'G-102',ward:'General',type:'Standard',status:'Occupied',patientId:'2',rate:800},
+    {id:3,num:'ICU-1',ward:'ICU',type:'ICU',status:'Occupied',patientId:'1',rate:3000},
+    {id:4,num:'ICU-2',ward:'ICU',type:'ICU',status:'Available',patientId:'',rate:3000},
+  ]);
+}
+if(!DB.get('medicines').length) {
+  DB.set('medicines',[
+    {id:1,name:'Paracetamol 500mg',cat:'Analgesic',stock:250,price:2,expiry:'2026-12-31',mfr:'Cipla'},
+    {id:2,name:'Amoxicillin 250mg',cat:'Antibiotic',stock:15,price:8,expiry:'2025-11-30',mfr:'Sun Pharma'},
+    {id:3,name:'Metformin 500mg',cat:'Diabetes',stock:180,price:3,expiry:'2026-08-31',mfr:'Lupin'},
+    {id:4,name:'Atorvastatin 10mg',cat:'Cardiovascular',stock:8,price:12,expiry:'2025-10-15',mfr:'Dr. Reddy\'s'},
+  ]);
+}
+if(!DB.get('appointments').length) {
+  DB.set('appointments',[
+    {id:1,patientId:'1',patientName:'Rahul Sharma',doctorId:'1',doctorName:'Dr. Suresh Patil',date:today(),time:'10:00',reason:'Chest pain checkup',status:'Scheduled'},
+    {id:2,patientId:'2',patientName:'Priya Mehta',doctorId:'2',doctorName:'Dr. Anjali Desai',date:today(),time:'11:30',reason:'Routine checkup',status:'Completed'},
+  ]);
+}
+renderDashboard();
+
+// ===== COVER / AUTH / NAV =====
+function goToAuth() {
+  document.getElementById('cover-page').style.display='none';
+  document.getElementById('auth-page').classList.add('visible');
+}
+function goToCover() {
+  document.getElementById('auth-page').classList.remove('visible');
+  document.getElementById('cover-page').style.display='flex';
+}
+function skipToApp() {
+  document.getElementById('cover-page').style.display='none';
+  document.getElementById('auth-page').classList.remove('visible');
+  document.getElementById('sidebar').style.display='flex';
+  document.getElementById('main').style.display='flex';
+  updateUserPill('Demo User','Guest');
+}
+function switchTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('active',i===(tab==='login'?0:1)));
+  document.getElementById('auth-login').classList.toggle('active',tab==='login');
+  document.getElementById('auth-signup').classList.toggle('active',tab==='signup');
+}
+function showErr(id,msg){const el=document.getElementById(id);el.textContent=msg;el.style.display='block';}
+function hideErr(id){document.getElementById(id).style.display='none';}
+
+function doLogin() {
+  const email=document.getElementById('login-email').value.trim();
+  const pass=document.getElementById('login-password').value;
+  const role=document.getElementById('login-role').value;
+  hideErr('login-error');
+  if(!email||!pass){showErr('login-error','Please fill in all fields.');return;}
+  const users=JSON.parse(localStorage.getItem('hms_users')||'[]');
+  const user=users.find(u=>u.email===email&&u.password===pass);
+  if(!user){showErr('login-error','Invalid email or password.');return;}
+  localStorage.setItem('hms_session',JSON.stringify({name:user.fname+' '+user.lname,role:user.role,email:user.email}));
+  enterApp(user.fname+' '+user.lname,user.role);
+}
+function demoLogin() {
+  localStorage.setItem('hms_session',JSON.stringify({name:'Admin User',role:'Admin',email:'admin@hospital.com'}));
+  enterApp('Admin User','Admin');
+}
+function doSignup() {
+  const fname=document.getElementById('signup-fname').value.trim();
+  const lname=document.getElementById('signup-lname').value.trim();
+  const email=document.getElementById('signup-email').value.trim();
+  const role=document.getElementById('signup-role').value;
+  const pass=document.getElementById('signup-password').value;
+  const conf=document.getElementById('signup-confirm').value;
+  hideErr('signup-error'); document.getElementById('signup-success').style.display='none';
+  if(!fname||!lname||!email||!pass){showErr('signup-error','All fields are required.');return;}
+  if(pass.length<6){showErr('signup-error','Password must be at least 6 characters.');return;}
+  if(pass!==conf){showErr('signup-error','Passwords do not match.');return;}
+  const users=JSON.parse(localStorage.getItem('hms_users')||'[]');
+  if(users.find(u=>u.email===email)){showErr('signup-error','Email already registered.');return;}
+  users.push({fname,lname,email,role,password:pass});
+  localStorage.setItem('hms_users',JSON.stringify(users));
+  const s=document.getElementById('signup-success');
+  s.textContent='Account created! You can now sign in.'; s.style.display='block';
+  setTimeout(()=>switchTab('login'),1500);
+}
+function enterApp(name,role) {
+  document.getElementById('cover-page').style.display='none';
+  document.getElementById('auth-page').classList.remove('visible');
+  document.getElementById('sidebar').style.display='flex';
+  document.getElementById('main').style.display='flex';
+  updateUserPill(name,role);
+}
+function updateUserPill(name,role) {
+  const initials=name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase();
+  document.querySelector('.user-avatar').textContent=initials;
+  document.querySelector('.user-info p').textContent=name;
+  document.querySelector('.user-info span').textContent=role;
+}
+function doLogout() {
+  localStorage.removeItem('hms_session');
+  document.getElementById('sidebar').style.display='none';
+  document.getElementById('main').style.display='none';
+  document.getElementById('cover-page').style.display='flex';
+}
+
+// Hide app on load, show cover
+document.getElementById('sidebar').style.display='none';
+document.getElementById('main').style.display='none';
+
+// Auto login if session exists
+const _sess = localStorage.getItem('hms_session');
+if(_sess) {
+  try {
+    const s=JSON.parse(_sess);
+    enterApp(s.name, s.role);
+  } catch(e) { localStorage.removeItem('hms_session'); }
+}
+
+</script>
+</html>
